@@ -401,7 +401,8 @@ function drawMap(){
  svg.innerHTML=`<g id="world">${s}</g>`;world=svg.firstChild;dots=[...svg.querySelectorAll('.pin')].map(p=>[p.querySelector('.dot'),p.querySelector('.hit'),+p.querySelector('.dot').getAttribute('r')]);lastZ=lastRot=null;cam=null;camKey=null;markPins();
 }
 function links(d){return `${d.phone?`<a class="btn" href="tel:${esc(d.phone.replace(/[^\d+]/g,''))}">Call ${esc(d.phone)}</a>`:''}${d.website?`<a class="btn o" href="${esc(d.website)}" target="_blank" rel="noopener">Website</a>`:''}${d.maps?`<a class="btn o" href="${esc(d.maps)}" target="_blank" rel="noopener">Google Maps</a>`:''}${pinBtn(d)}`;}
-function show(i){const d=D[i];if(!d)return;cur=i;
+let userSel=false;
+function show(i){const d=D[i];if(!d)return;cur=i;card.style.visibility='';
  card.style.borderLeftColor=col(d);
  card.innerHTML=`<h2>${esc(d.name)}</h2><div class="tag">${esc(d.cuisine)} · ${esc(d.address)}</div>
 <dl><dt>Walk</dt><dd>About ${d.walk_min} min</dd><dt>Thu Dec 17</dt><dd>${esc(d.hours)}</dd><dt>Price</dt><dd${d.no_price?' class="flag"':''}>${esc(price(d))}</dd><dt>Rating</dt><dd>${esc(rate(d))} on Google</dd>${d.reservable?'<dt>Booking</dt><dd>Reservable on Google</dd>':''}<dt>Phone</dt><dd>${esc(d.phone||'None listed')}</dd></dl>
@@ -428,10 +429,10 @@ function render(){
  list.innerHTML=idx.map(i=>{const d=D[i];return `<article class="pc${pinned(d)?' pinned':''}" data-i="${i}"><h4>${esc(d.name)}</h4><div class="tag" style="margin:0">${esc(d.cuisine)} · ${d.walk_min} min walk · ${esc(rate(d))}</div>
 <dl><dt>Hours</dt><dd>${esc(d.hours)}</dd><dt>Price</dt><dd${d.no_price?' class="flag"':''}>${esc(price(d))}</dd><dt>Phone</dt><dd>${d.phone?`<a href="tel:${esc(d.phone.replace(/[^\d+]/g,''))}">${esc(d.phone)}</a>`:'None listed'}</dd>${d.reservable?'<dt>Booking</dt><dd>Reservable on Google</dd>':''}</dl>
 <div class="btns">${d.phone?`<a class="btn" href="tel:${esc(d.phone.replace(/[^\d+]/g,''))}">Call</a>`:''}${d.website?`<a class="btn o" href="${esc(d.website)}" target="_blank" rel="noopener">Website</a>`:''}${d.maps?`<a class="btn o" href="${esc(d.maps)}" target="_blank" rel="noopener">Maps</a>`:''}${pinBtn(d)}</div></article>`}).join('')||'<p>No places for this cuisine.</p>';
- if(idx.length&&!idx.includes(cur))show(idx[0]);else show(cur);
+ const p1=P.length?byName(P[0]):-1;if(!userSel&&p1>=0&&idx.includes(p1))show(p1);else if(idx.length&&!idx.includes(cur))show(idx[0]);else show(cur);
 }
-list.addEventListener('click',e=>{if(e.target.closest('a,button'))return;const c=e.target.closest('.pc');if(c){const i=+c.dataset.i;if(peeking&&cur===i){closePeek();return}show(i);openPeek(i)}});
-svg.addEventListener('click',e=>{const p=e.target.closest('.pin');if(!p){if(peeking)closePeek();return}const i=+p.dataset.i;show(i);if(peeking){openPeek(i);return}walk(i);if(cardP>.5){const c=list.querySelector(`.pc[data-i="${i}"]`);if(c)c.scrollIntoView({behavior:smooth(),block:'start'})}});
+list.addEventListener('click',e=>{if(e.target.closest('a,button'))return;const c=e.target.closest('.pc');if(c){const i=+c.dataset.i;if(peeking&&cur===i){closePeek();return}userSel=true;show(i);openPeek(i)}});
+svg.addEventListener('click',e=>{const p=e.target.closest('.pin');if(!p){if(peeking)closePeek();return}const i=+p.dataset.i;userSel=true;show(i);if(peeking){openPeek(i);return}walk(i);if(cardP>.5){const c=list.querySelector(`.pc[data-i="${i}"]`);if(c)c.scrollIntoView({behavior:smooth(),block:'start'})}});
 // Tapped place: map squeezes left, a compact card slides in on the right, and a little person walks the dotted route and cheers.
 const peekEl=document.getElementById('peek'),mrow=document.querySelector('.mrow'),FULL='0 0 600 470';let peeking=false,peekY=0,peekH=0;
 function openPeek(i){const d=D[i];if(!d)return;
@@ -553,11 +554,16 @@ function markPins(){if(!world)return;const um=world.querySelector('#um');
   const r=k>=0?(phone?13:11):(phone?10:7);const e=dots.find(x=>x[0]===dot);if(e)e[2]=r;
   if(k>=0)world.insertBefore(g,um)}
  lastZ=null;paint();if(!cam)for(const [d,,r] of dots)d.setAttribute('r',r)}
-function refreshPins(){renderTop3();markPins();
+function refreshPins(keep){
+ if(!userSel&&P.length){const j=byName(P[0]);if(j>=0&&j!==cur)show(j)}
+ // Pinning changes the Top 3 height above everything; hold the card state and keep the tapped element still, so the recommended card does not flash back.
+ lockT=performance.now()+900;const k=keep&&keep.isConnected?keep:null,y0=k?k.getBoundingClientRect().top:0;
+ renderTop3();markPins();
  for(const b of document.querySelectorAll('.pinbtn')){const d=D[byName(b.dataset.n)];if(!d)continue;const k=rank(d);b.classList.toggle('on',k>=0);b.setAttribute('aria-pressed',k>=0);b.innerHTML=k>=0?`Pinned #${k+1} &middot; unpin`:'Pin to top 3'}
  for(const c of list.children)if(c.dataset.i)c.classList.toggle('pinned',pinned(D[+c.dataset.i]));
- if(cur>=0){card.style.borderLeftColor=col(D[cur]);if(peeking)peekEl.style.borderLeftColor=col(D[cur])}}
-function setPicks(n){P=n.slice(0,3);seq++;refreshPins();if(!busy)push()}
+ if(cur>=0){card.style.borderLeftColor=col(D[cur]);if(peeking)peekEl.style.borderLeftColor=col(D[cur])}
+ if(k&&k.isConnected){const dy=k.getBoundingClientRect().top-y0;if(Math.abs(dy)>1)scrollBy(0,dy)}lockT=performance.now()+900}
+function setPicks(n,el){P=n.slice(0,3);seq++;refreshPins(el);if(!busy)push()}
 async function pull(){if(busy)return;if(seq>sentSeq)return push();busy=true;
  try{const r=await fetch(API,{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();pUpd=j.updated;
   if(seq===sentSeq&&j.version!==ver){ver=j.version;const n=(j.picks||[]).slice(0,3);if(n.join('\n')!==P.join('\n')){P=n;refreshPins()}}setLive(true)}
@@ -566,12 +572,12 @@ async function push(){if(busy)return;busy=true;const s0=seq,body=JSON.stringify(
  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body});if(!r.ok)throw 0;const j=await r.json();sentSeq=s0;ver=j.version;pUpd=j.updated;ok=true;setLive(true)}
  catch(e){setLive(false)}finally{busy=false;if(ok&&seq>sentSeq)push()}}
 document.addEventListener('click',e=>{const b=e.target.closest('.pinbtn');if(!b)return;e.stopPropagation();const n=b.dataset.n;
- if(P.includes(n)){setPicks(P.filter(x=>x!==n));return}
- if(P.length<3){setPicks(P.concat(n));return}
- if(confirm(`Top 3 is full. Replace #3 (${P[2]}) with ${n}?`))setPicks(P.slice(0,2).concat(n))},true);
+ if(P.includes(n)){setPicks(P.filter(x=>x!==n),b);return}
+ if(P.length<3){setPicks(P.concat(n),b);return}
+ if(confirm(`Top 3 is full. Replace #3 (${P[2]}) with ${n}?`))setPicks(P.slice(0,2).concat(n),b)},true);
 t3.addEventListener('click',e=>{const b=e.target.closest('.t3b');if(b){const k=+b.dataset.k,a=b.dataset.a,n=P.slice();
   if(a==='rm')n.splice(k,1);else{const j=a==='up'?k-1:k+1;if(j<0||j>=n.length)return;[n[k],n[j]]=[n[j],n[k]]}setPicks(n);return}
- if(e.target.closest('a'))return;const c=e.target.closest('.t3');if(c&&+c.dataset.i>=0){const i=+c.dataset.i;show(i);openPeek(i);mapw.scrollIntoView({behavior:smooth(),block:'start'})}});
+ if(e.target.closest('a'))return;const c=e.target.closest('.t3');if(c&&+c.dataset.i>=0){const i=+c.dataset.i;userSel=true;show(i);openPeek(i);mapw.scrollIntoView({behavior:smooth(),block:'start'})}});
 fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{
  D=j.places;
  const g=new Date(j.generated_at);
@@ -579,7 +585,8 @@ fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{
  document.getElementById('lede').textContent=phone?`Thu Dec 17, ~6 PM · ${j.count} places open then, 15-min walk of Union.`:`Thu Dec 17, ~6 PM · ${j.count} places open at 6 PM (or opening by 6:30) within a 15-minute walk of Union Station. Any cuisine; sorted by Google rating.`;
  const cs=[...new Set(D.map(d=>d.cuisine))].sort((a,b)=>a.localeCompare(b));
  filt.innerHTML='<option value="">All cuisines</option>'+cs.map(c=>`<option>${esc(c)}</option>`).join('');
- drawMap();cur=-1;render();renderTop3();pull();setInterval(()=>{if(!document.hidden)pull()},4000);
+ drawMap();cur=-1;card.style.visibility='hidden';let first=true;const go=()=>{if(!first)return;first=false;render();renderTop3()};
+ pull().finally(go);setTimeout(go,2500);setInterval(()=>{if(!document.hidden)pull()},4000);
 }).catch(e=>{document.getElementById('lede').textContent='Could not load the place list: '+e;});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D.length)pull()});
 }
