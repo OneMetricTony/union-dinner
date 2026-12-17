@@ -410,6 +410,12 @@ function show(i){const d=D[i];if(!d)return;cur=i;
  document.querySelectorAll('.pin').forEach(p=>{const c=p.querySelector('.dot');c.setAttribute('stroke',+p.dataset.i===i?'var(--ink)':'var(--bg)');c.setAttribute('stroke-width',+p.dataset.i===i?4:2)});
  onScroll();}
 function lo(d){return d.price_lo??1e9}
+// Sit-down places first, take-out/counter places last (from Google type, reservable flag and price); same UI.
+const TAKE=/takeout|meal delivery|coffee|caf[eé]|market|fast food|bakery|food court|sandwich|juice|dessert/i;
+function sit(d){if(d._sit!=null)return d._sit;let s=0;const t=d.cuisine_full||'';
+ if(TAKE.test(t))s-=3;if(/fine dining|steak|bistro|oyster|gastropub|family/i.test(t))s+=1;
+ if(d.reservable)s+=2;if(d.price_lo!=null){if(d.price_lo>=20)s+=1;if(d.price_lo>=30)s+=1;if(d.price_hi!=null&&d.price_hi<=20)s-=2}
+ return d._sit=s>=2?0:s>=0?1:2}
 function render(){
  const by=sortSel.value,f=filt.value;
  let idx=D.map((d,i)=>i).filter(i=>!f||D[i].cuisine===f);
@@ -417,7 +423,7 @@ function render(){
   walk:(a,b)=>a.walk_min-b.walk_min||(b.rating||0)-(a.rating||0),
   rating:(a,b)=>(b.rating||0)-(a.rating||0)||b.reviews-a.reviews,
   price:(a,b)=>lo(a)-lo(b)||(a.price_hi??1e9)-(b.price_hi??1e9)||a.walk_min-b.walk_min}[by];
- idx.sort((a,b)=>cmp(D[a],D[b]));
+ idx.sort((a,b)=>sit(D[a])-sit(D[b])||cmp(D[a],D[b]));
  document.getElementById('count').textContent=`${idx.length} place${idx.length===1?'':'s'}`;
  list.innerHTML=idx.map(i=>{const d=D[i];return `<article class="pc${pinned(d)?' pinned':''}" data-i="${i}"><h4>${esc(d.name)}</h4><div class="tag" style="margin:0">${esc(d.cuisine)} · ${d.walk_min} min walk · ${esc(rate(d))}</div>
 <dl><dt>Hours</dt><dd>${esc(d.hours)}</dd><dt>Price</dt><dd${d.no_price?' class="flag"':''}>${esc(price(d))}</dd><dt>Phone</dt><dd>${d.phone?`<a href="tel:${esc(d.phone.replace(/[^\d+]/g,''))}">${esc(d.phone)}</a>`:'None listed'}</dd>${d.reservable?'<dt>Booking</dt><dd>Reservable on Google</dd>':''}</dl>
