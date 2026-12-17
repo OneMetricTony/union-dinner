@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dinner for 3 near Union Station</title>
+<meta name="description" content="Dinner for 3 near Union Station, Thursday Dec 17 around 6 PM: places open then within a 15-minute walk, with a shared live Top 3.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#140f15);--ink:light-dark(#1d1320,#f3eaf4);--mut:light-dark(#6a5870,#b8a6bd);--line:light-dark(#ece2ee,#2e2232);--chili:#7a2e6f;--saf:#c08bc4;--road:light-dark(#e5d8e8,#3a2c3e);--card:light-dark(#faf5fb,#1e1621)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:light-dark(var(--chili),#d9a6d6);font-weight:600}
+.w{max-width:1240px;margin:0 auto;padding:0 16px}
+header{background:var(--chili);color:#fff;padding:22px 0 18px}
+h1{font:800 clamp(30px,5vw,48px)/1.05 Archivo,sans-serif;margin:0 0 6px}
+header p{margin:0;opacity:.92;max-width:75ch}
+#sumbox{margin:16px 0 0;background:var(--card);border-radius:14px;padding:10px 16px}
+#sumbox summary{cursor:pointer;color:var(--mut);font-size:14px;font-weight:600}
+#summary{white-space:pre-wrap;font:12px/1.5 ui-monospace,Consolas,monospace;margin:8px 0 4px;overflow-x:auto}
+.top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;padding:20px 0}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}}
+#map{width:100%;height:auto;display:block;background:var(--card);border-radius:14px;touch-action:manipulation}
+#map{--tf:11px}#map text{font:600 11px Inter,sans-serif;fill:var(--mut)}
+.pin{cursor:pointer}.pin:focus{outline:none}.pin:focus .dot{stroke:var(--ink);stroke-width:3}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut);margin-top:8px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+#card{background:var(--card);border-radius:14px;padding:18px 20px;border-left:6px solid var(--chili);align-self:start}
+#card h2{font:800 26px/1.1 Archivo,sans-serif;margin:0 0 4px}
+.tag{font-size:13px;color:var(--mut);margin-bottom:12px}
+dl{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:6px 10px;margin:0 0 14px}
+dt{color:var(--mut);font-size:14px}dd{margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--chili);color:#fff;text-decoration:none}
+.btn.o{font:inherit;cursor:pointer;background:none;color:var(--chili);border:2px solid var(--chili)}
+h3{font:800 24px/1.1 Archivo,sans-serif;margin:24px 0 4px}
+.sub{color:var(--mut);margin:0 0 10px;font-size:14px}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0 14px}
+.ctl label{display:grid;gap:4px;font-size:13px;color:var(--mut);font-weight:600}
+select{font:inherit;min-height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+#count{font-size:14px;color:var(--mut);padding-bottom:10px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.pc{background:var(--card);border-radius:14px;padding:14px 16px;border-left:6px solid var(--mut);cursor:pointer}
+.pc.pinned{border-left-color:var(--chili);background:light-dark(#f3e5f1,#2a1a2c)}.pc.sel{outline:2px solid var(--ink)}
+.pc h4{font:800 19px/1.15 Archivo,sans-serif;margin:0 0 2px}
+.pc dl{grid-template-columns:5.5em minmax(0,1fr);font-size:14px;margin:8px 0 10px}
+.pc .btns a{min-height:40px;font-size:14px}
+.flag{color:var(--saf);font-weight:600}
+footer{color:var(--mut);font-size:13px;padding:24px 0 40px}
+.hit{fill:transparent}
+#top{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));min-height:48px;padding:0 18px;border:0;border-radius:999px;background:var(--chili);color:#fff;font:600 15px Inter,sans-serif;box-shadow:0 4px 14px #0004;display:none}
+@media(max-width:600px){
+header{padding:14px 0 12px}
+h1{font-size:25px}
+header p{font-size:14px;line-height:1.45}
+#map{--tf:14px}
+#card{padding:14px 16px}
+#card h2{font-size:22px}
+.btns .btn{flex:1 1 auto;justify-content:center}
+#list{grid-template-columns:minmax(0,1fr);gap:10px}
+.pc{padding:12px 14px}
+.pc dl{margin:6px 0 8px}
+.pc .r8{display:none}
+}
+/* Phone and tablet: the map hangs at the top, the controls under it, a tapped place squeezes in beside the map. */
+@media(max-width:900px){
+main.w{display:flex;flex-direction:column}
+#sumbox{order:9;margin:8px 0 0}
+.ctl{position:sticky;top:var(--mh,0px);z-index:5;background:var(--bg);margin:0 -16px 12px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:nowrap}
+.ctl label{flex:1 1 140px}.ctl select{width:100%}
+#count{position:absolute;right:16px;top:10px;font-size:12px;padding-bottom:0}
+#top.on{display:block}
+.top{display:contents}
+.mapw{position:sticky;top:0;z-index:6;background:var(--bg);margin:0 -16px;padding:10px 16px 6px}
+#map{flex:0 0 100%;width:100%;height:min(36vh,calc((100vw - 32px)*.783));transition:flex-basis .45s ease,width .45s ease,opacity .18s ease,height .34s cubic-bezier(.4,0,.2,1)}
+.small #map{height:min(22vh,calc((100vw - 32px)*.5))}
+.mrow{display:flex;position:relative}
+#peek{top:0;right:0;bottom:0;width:0;overflow:hidden;opacity:0;padding:0;font-size:13px;transition:width .45s ease,opacity .3s ease .12s}
+.peek #map{flex-basis:56%;width:56%}
+.peek #peek{width:calc(44% - 10px);opacity:1;overflow-y:auto;padding:10px 10px 10px 11px}
+#peek .btns{flex-direction:column}
+.key{margin-top:6px;gap:12px;font-size:12px}
+main #card{margin:6px 0 0;transition:transform .34s cubic-bezier(.22,.8,.3,1),opacity .26s ease-out,height .34s cubic-bezier(.4,0,.2,1),padding .34s cubic-bezier(.4,0,.2,1),margin .34s cubic-bezier(.4,0,.2,1)}
+main #card.back{overflow:hidden}
+main #card.gone{overflow:hidden;padding-top:0;padding-bottom:0;margin-top:0;transition:transform .3s cubic-bezier(.55,0,1,.45),opacity .24s ease-in,height .34s cubic-bezier(.4,0,.2,1),padding .34s cubic-bezier(.4,0,.2,1),margin .34s cubic-bezier(.4,0,.2,1),visibility 0s .34s}
+}
+/* Wide screens: map on the left and the recommended card on the right; on scroll the card slides away, the map stretches to a full-width band that hangs at the top, and the tiles fill the width below. */
+@media(min-width:901px){
+main.w{display:flex;flex-direction:column;position:relative}
+.top{display:contents}
+.mapw{position:sticky;top:0;z-index:6;background:var(--bg);margin:0 -16px;padding:14px 16px 8px}
+.mrow{display:flex;position:relative}
+#map{flex:none;width:56%;height:clamp(260px,36vh,400px);transition:opacity .18s ease}
+#map{--tf:13px}
+.peek #map{width:56% !important}.peek #map,.easing #map{transition:width .45s ease,opacity .18s ease,height .34s cubic-bezier(.4,0,.2,1),min-height .34s cubic-bezier(.4,0,.2,1)}
+.small #map{height:clamp(220px,28vh,320px)}
+#peek{top:0;right:0;bottom:0;width:0;overflow:hidden;opacity:0;padding:0;font-size:14px;transition:width .45s ease,opacity .3s ease .12s}
+.peek #peek{width:calc(44% - 12px);opacity:1;overflow-y:auto;padding:12px 16px}
+#peek{bottom:auto;max-height:100%}
+#peek dl{grid-template-columns:6.5em minmax(0,1fr);gap:2px 10px;margin:6px 0 0;font-size:14px}#peek dt{font-size:13px}
+#peek h4{font-size:19px}
+#peek .btns{flex-direction:row;flex-wrap:wrap}
+#card{position:absolute;right:16px;width:calc((100% - 32px)*.44 - 12px);margin-top:14px;z-index:7;padding:14px 18px;font-size:15px}
+#card h2{font-size:23px}#card .tag{margin-bottom:8px}#card dl{gap:3px 10px;margin:0 0 10px}#card dt{font-size:13px}#card .btn{min-height:38px;padding:0 14px}
+main>h3{margin-top:calc(14px + var(--cx,0px));transition:margin-top .34s cubic-bezier(.4,0,.2,1)}
+.ctl{position:sticky;top:var(--mh,0px);z-index:5;background:var(--bg);margin:4px -16px 14px;padding:8px 16px;border-bottom:1px solid var(--line)}
+#list{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
+}
+#card{will-change:transform,opacity;transition:transform .34s cubic-bezier(.22,.8,.3,1),opacity .26s ease-out}
+#card.gone{transform:translateX(110%);opacity:0;visibility:hidden;pointer-events:none;transition:transform .3s cubic-bezier(.55,0,1,.45),opacity .24s ease-in,visibility 0s .3s}
+body{overflow-anchor:none}
+#peek{display:block;position:absolute;background:var(--card);border-radius:14px;border-left:5px solid var(--chili);line-height:1.35}
+#peek h4{font:800 16px/1.15 Archivo,sans-serif;margin:0 22px 3px 0}
+#peek .tag{font-size:12px;margin-bottom:6px}
+#peek .btns{gap:6px;margin-top:8px}
+#peek .btn{min-height:36px;padding:4px 10px;font-size:13px;justify-content:center;text-align:center}
+#peek .px{position:absolute;top:4px;right:4px;width:30px;height:30px;border:0;border-radius:50%;background:none;color:var(--mut);font:600 20px/1 Inter,sans-serif;cursor:pointer}
+.pc{scroll-margin-top:var(--stk,0px)}
+.dot{transition:opacity .35s ease}
+/* Map labels keep their on-screen size while the map zooms (--z is set by the camera). */
+#map text{font-size:calc(var(--tf) * var(--z,1))}
+.pin.off .dot{opacity:.1}
+@media(prefers-reduced-motion:reduce){.dot,#map,#peek,#card,#card.gone,main #card,main #card.gone,main>h3{transition:none}}
+#wk .route{fill:none;stroke:var(--chili);stroke-width:3;stroke-dasharray:.1 7;stroke-linecap:round}
+#wk{transition:opacity .35s ease}#wk.bye{opacity:0}
+#wk .sh{fill:#0003}
+#wk .am{transition:transform .25s ease}
+#wk .tas{transform-origin:2.8px -20.4px}#wk .bun{transform-origin:-1px -26px}
+#wk .walk .tas{animation:wsway .38s ease-in-out infinite alternate}#wk .walk .bun{animation:wsway .38s ease-in-out infinite alternate-reverse}
+@keyframes wsway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+#wk .l1{transform-origin:-2px -11px}#wk .l2{transform-origin:2px -11px}#wk .a1{transform-origin:-4px -20px}#wk .a2{transform-origin:4px -20px}
+#wk .walk .l1,#wk .walk .a2{animation:wsw .38s ease-in-out infinite alternate}
+#wk .walk .l2,#wk .walk .a1{animation:wsw .38s ease-in-out infinite alternate-reverse}
+#wk .walk .hop{animation:wbob .19s ease-in-out infinite alternate}
+#wk .up{opacity:0;transition:opacity .15s}#wk .cheer .up{opacity:1}#wk .cheer .am,#wk .cheer .fw{opacity:0}#wk .fc{opacity:0}#wk .cheer .fc{opacity:1}
+@keyframes wsw{from{transform:rotate(-28deg)}to{transform:rotate(28deg)}}
+@keyframes wbob{to{transform:translateY(-1.3px)}}
+@keyframes whop{0%,100%{transform:translateY(0)}45%{transform:translateY(-8px)}}
+@keyframes wsh{0%,100%{transform:scale(1)}45%{transform:scale(.6)}}
+@media(prefers-reduced-motion:no-preference){#wk .cheer .hop{animation:whop .5s ease-out .15s 3}#wk .cheer .sh{animation:wsh .5s ease-out .15s 3}}
+#top3{margin:16px 0 2px}
+.t3h{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
+#top3 h3{margin:0}
+#live{font-size:13px;color:var(--mut);font-weight:600}
+#live.ok::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#2e9d5b;margin-right:6px;vertical-align:1px}
+#live.bad{color:light-dark(#b3261e,#ff8a80)}
+#t3list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;margin-top:10px}
+.t3{position:relative;background:linear-gradient(135deg,#7a2e6f,#a3489a);color:#fff;border-radius:16px;padding:14px 14px 12px 62px;box-shadow:0 4px 16px #7a2e6f40}
+.t3 .n{position:absolute;left:13px;top:14px;width:36px;height:36px;border-radius:50%;background:#fff;color:#7a2e6f;font:800 20px/36px Archivo,sans-serif;text-align:center}
+.t3 h4{font:800 19px/1.15 Archivo,sans-serif;margin:0 0 3px;cursor:pointer}
+.t3 .m{font-size:13px;opacity:.92;line-height:1.4}
+.t3 .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.t3 .acts a,.t3 .acts button{min-height:38px;min-width:38px;padding:0 12px;border-radius:999px;border:1.5px solid #ffffffa0;background:#ffffff22;color:#fff;font:600 13px Inter,sans-serif;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.t3 .acts button:disabled{opacity:.3;cursor:default}
+.t3e{border:2px dashed var(--line);border-radius:16px;padding:14px 16px;color:var(--mut);font-size:14px;display:flex;align-items:center}
+.btn.pinbtn.on{background:var(--chili);color:#fff}
+#map .pn{fill:#fff;font-weight:800;pointer-events:none}
+</style></head><body>
+<header><div class="w"><h1>Dinner for 3 near Union Station</h1>
+<p id="lede">Thu Dec 17, ~6 PM. Places open at 6 PM (or opening by 6:30) within a 15-minute walk of Union Station.</p></div></header>
+<main class="w">
+<section id="top3" aria-live="polite"><div class="t3h"><h3>Top 3</h3><span id="live">Connecting&hellip;</span></div>
+<p class="sub" style="margin:2px 0 0">Shared live: anyone with this link sees the picks change within a few seconds.</p>
+<div id="t3list"></div></section>
+<details id="sumbox"><summary>Plain-text list (name | cuisine | walk | hours | price | phone)</summary>
+<pre id="summary"><!--SUMMARY-->Dinner for 3 near Union Station, Thursday 2026-12-17, about 6 PM (generated 2026-12-16 22:09 EST).
+Open at 6 PM (or opening by 6:30), within a 15-minute walk of Union Station.
+name | cuisine | walk | hours | price | phone
+Shinji | Japanese | 9 min | 11:30 a.m. to 2:30 p.m., 4:30 p.m. to 11 p.m. | $100+ | (416) 321-5363
+Chop Steakhouse &amp; Bar | Steak house | 9 min | 11 a.m. to 1 a.m. | no price listed | (416) 752-0969
+Pasta Privato | Italian | 11 min | 5 p.m. to 10 p.m. | $100+ | (437) 367-9488
+Black+Blue Toronto | Restaurant | 6 min | 11:30 a.m. to midnight | $100+ | (647) 368-8283
+Edna + Vita | Italian | 8 min | 11:30 a.m. to midnight | $30–90 | (437) 562-6099
+Dil Tak Indian Cuisine and Bar | Indian | 8 min | 11 a.m. to 11:30 p.m. | $20–80 | (416) 359-0777
+OJA Korean Style Cuisine | Korean | 9 min | 11 a.m. to 9 p.m. | $10–20 | (437) 880-9558
+The Frederick | Bar &amp; grill | 11 min | 11:30 a.m. to 10:30 p.m. | no price listed | (647) 601-7177
+Laylak Lebanese Cuisine Toronto | Lebanese | 11 min | noon to 10 p.m. | no price listed | (647) 368-8838
+The Kings Sushi Bar | Sushi | 12 min | noon to 10 p.m. | $30–50 | (437) 888-9000
+Petros82 Restaurant | Greek | 14 min | 4 p.m. to 10 p.m. | no price listed | (416) 785-7400
+Cuon Cuon | Takeout | 15 min | 11 a.m. to 7 p.m. | $10–20 | (437) 286-7881
+Vino Kabbana Bar + Grill | Restaurant | 15 min | 11 a.m. to 2 a.m. | no price listed | (437) 349-4999
+Ali Baba’s Middle Eastern Cuisine - 73 Queen St E | Middle Eastern | 15 min | 9:30 a.m. to 11 p.m. | $10–20 | (416) 799-2254
+Big Pita | Mediterranean | 15 min | 10:30 a.m. to 9 p.m. | $10–20 | (416) 366-7482
+KINKA SUSHI BAR IZAKAYA HARBOURFRONT | Japanese | 7 min | 11:30 a.m. to 2 p.m., 5 p.m. to 10:30 p.m. | $20–60 | (647) 348-0110
+Lucie | Restaurant | 8 min | 11:30 a.m. to 11:30 p.m. | $100+ | (416) 788-9054
+Convivium Dining Community | Restaurant | 8 min | 11:30 a.m. to 10 p.m. | $100+ | (416) 913-1577
+LOCAL Public Eatery Adelaide | Restaurant | 8 min | 11 a.m. to 2 a.m. | $20–70 | (647) 805-0777
+Scotland Yard Pub | Restaurant | 9 min | 11 a.m. to 2 a.m. | $20–60 | (416) 364-6572
+KATEH | Middle Eastern | 10 min | 11 a.m. to 10 p.m. | $10–30 | (437) 424-4202
+Swaagat Toronto | Indian | 10 min | noon to midnight | $30–80 | (647) 943-9754
+Richmond Station | Restaurant | 11 min | 11:30 a.m. to 2:30 p.m., 4:30 p.m. to 10 p.m. | $100+ | (647) 748-1444
+KINTON RAMEN YONGE X RICHMOND | Ramen | 11 min | 11:30 a.m. to 10:30 p.m. | $10–20 | (647) 348-9549
+Añejo Restaurant | Restaurant | 13 min | noon to 11 p.m. | $20–70 | (437) 475-6922
+Fox on John | British | 13 min | 9 a.m. to 2 a.m. | $20–70 | (647) 748-0369
+Thairoomgrand Downtown | Thai | 13 min | 11:30 a.m. to 10 p.m. | $20–30 | (416) 979-9799
+Queens Harbour | Mediterranean | 13 min | 11 a.m. to 2 a.m. | no price listed | (416) 572-4300
+Ikkousha Ramen Chicken | Japanese | 14 min | 11:30 a.m. to 9:30 p.m. | $20–30 | (416) 979-0257
+DiVino Restaurant &amp; Bar | Italian | 15 min | noon to 11 p.m. | $20–70 | (416) 217-1117
+Jacobs &amp; Co. Steakhouse | Steak house | 5 min | 11:30 a.m. to 10:30 p.m. | $100+ | (416) 366-0200
+Scaddabush Italian Kitchen &amp; Bar Front Street | Italian | 6 min | 11 a.m. to 11 p.m. | $30–70 | (416) 979-3665
+The Butcher Chef | Restaurant | 7 min | 5 p.m. to 11 p.m. | $100+ | (416) 223-2250
+Eloise | Restaurant | 8 min | 11:30 a.m. to 2 p.m., 5 p.m. to 10 p.m. | $100+ | (416) 900-1437
+LANO | Coffee shop | 9 min | 7 a.m. to 7 p.m. | no price listed | no phone
+Za Cafe Pizzeria &amp; Bar | Pizza | 10 min | 11:30 a.m. to midnight | $20–40 | (416) 306-0404
+JZ’s Pizza | Pizza | 12 min | 4 p.m. to midnight | $20–30 | (647) 347-2727
+4Ever Sushi | Sushi | 13 min | 11:30 a.m. to 10 p.m. | $20–30 | (416) 260-8898
+St Lawrence Pizza &amp; Pasta | Italian | 13 min | 9 a.m. to 7 p.m. | $10–20 | (416) 368-3479
+Mita Mita / Mexican Cocina &amp; Bar | Mexican | 13 min | 11:30 a.m. to 11 p.m. | $20–70 | (437) 880-9000
+Gyu-Kaku Japanese BBQ | Yakiniku | 14 min | 11:30 a.m. to 10 p.m. | $20–60 | (647) 351-2378
+Ikkousha Ramen Toronto | Ramen | 14 min | 11:30 a.m. to 9:30 p.m. | $20–30 | (416) 901-2249
+Thai Tavern | Bar | 14 min | 4 p.m. to midnight | $20–40 | (416) 218-1114
+Aristos Souvlaki &amp; Gyros | Greek | 14 min | 11 a.m. to 10 p.m. | $10–20 | (416) 598-2939
+Rikki Tikki - St. Lawrence Market | Indian | 15 min | noon to 10 p.m. | $20–60 | (647) 342-2950
+AZUL | Mexican | 1 min | 11 a.m. to 8 p.m. | $10–20 | no phone
+LIBRARY BAR | Restaurant | 2 min | noon to midnight | no price listed | (249) 402-5312
+Union Chicken | Chicken | 2 min | 11 a.m. to 11 p.m. | $20–30 | (437) 524-3060
+Aloette Bay | Bistro | 5 min | 11:30 a.m. to 9 p.m. | no price listed | (416) 315-7275
+Casa 73 | Italian | 7 min | 11:30 a.m. to 9 p.m. | no price listed | (416) 799-7373
+Kibo Sushi House - Yonge | Sushi | 7 min | 11:30 a.m. to 9 p.m. | $10–20 | (416) 363-9379
+Mama Lee's Korean Kitchen (Takeout Only) | Korean | 7 min | 11:30 a.m. to 8:30 p.m. | $10–20 | (647) 352-9520
+Bar Butcher | Western | 7 min | 11:30 a.m. to midnight | no price listed | (416) 366-5544
+Miku Toronto | Japanese | 8 min | 11:30 a.m. to 9 p.m. | $100+ | (647) 347-7347
+Urban Maharajas | Indian | 8 min | 10 a.m. to 11:30 p.m. | $30–80 | (416) 362-4848
+Impact Kitchen | Restaurant | 8 min | 7:30 a.m. to 9 p.m. | $20–30 | (416) 306-1986
+Blu Ristorante Toronto | Italian | 9 min | 11:30 a.m. to 10:30 p.m. | no price listed | (416) 921-1471
+Fresh Kitchen + Juice Bar | Restaurant | 9 min | 8 a.m. to 10 p.m. | no price listed | (647) 693-7556
+Cafe Landwer | Mediterranean | 9 min | 7:30 a.m. to 10 p.m. | $20–30 | (647) 748-1165
+Alobar Downtown | Restaurant | 9 min | 11:30 a.m. to 9:30 p.m. | $100+ | (647) 368-6981
+P.J. O'Brien Irish Pub &amp; Restaurant | Irish pub | 10 min | 11 a.m. to 1 a.m. | $20–60 | (416) 815-7562
+Restaurant 20 Victoria | Fine dining | 10 min | 5:30 p.m. to 10 p.m. | $100+ | (416) 804-6066
+The Keg Steakhouse + Bar - York Street | Restaurant | 10 min | 11:30 a.m. to midnight | $40–100 | (416) 703-1773
+Sultan's Mediterranean Grill - Victoria St. | Middle Eastern | 10 min | 11 a.m. to 10 p.m. | $10–20 | (647) 803-2323
+Don Alfonso 1890 | Italian | 10 min | 5 p.m. to 9:30 p.m. | $100+ | (289) 805-6290
+BENARES Cucina Indian | Indian | 10 min | 11:30 a.m. to 10 p.m. | $20–60 | (416) 955-9000
+CSK Indian Street Kitchen | Takeout | 10 min | 10 a.m. to 1 a.m. | $10–20 | (416) 368-0000
+Hy's Steakhouse &amp; Cocktail Bar | Steak house | 10 min | 11:30 a.m. to 11 p.m. | $100+ | (416) 364-6600
+John &amp; Sons Oyster House | Oyster bar | 10 min | 11:30 a.m. to 10 p.m. | $40–100 | (416) 504-5111
+Carisma | Italian | 11 min | noon to 2:30 p.m., 5 p.m. to 10 p.m. | $100+ | (416) 864-7373
+Gabby's Queens Quay | Family | 11 min | 11:30 a.m. to midnight | $20–30 | (416) 967-5550
+Senla | Vietnamese | 11 min | 11:30 a.m. to 9:30 p.m. | $20–60 | (866) 837-2731
+Notte Ristorante (formerly Amano Trattoria) | Italian | 11 min | 11:30 a.m. to 2 p.m., 4 p.m. to 10 p.m. | $40–100 | (647) 349-7297
+Byblos Downtown | Middle Eastern | 11 min | 5 p.m. to 11 p.m. | $100+ | (647) 660-0909
+Volos Greek Cuisine | Greek | 11 min | 11:30 a.m. to 2:30 p.m., 4:30 p.m. to 10 p.m. | no price listed | (416) 861-1211
+Ruth's Chris Steak House | Restaurant | 11 min | 11 a.m. to 10 p.m. | no price listed | (416) 955-1455
+Sansotei Ramen | Ramen | 11 min | 11 a.m. to 9 p.m. | $20–30 | (416) 703-1980
+Vagabondo Restobar | Italian | 13 min | 11:30 a.m. to 11 p.m. | $30–80 | (416) 862-1999
+Bob's Bulgogi | Korean | 13 min | 11 a.m. to 7 p.m. | $10–20 | (416) 546-6515
+Town Crier | Pub | 13 min | 11 a.m. to 2 a.m. | $20–60 | (416) 204-9588
+Biagio Ristorante | Italian | 14 min | noon to 2:30 p.m., 5 p.m. to 10 p.m. | $40–100 | (416) 366-4040
+Bar Romy | Italian | 14 min | 11:30 a.m. to 1 a.m. | $30–90 | (647) 794-1994
+Saint John's Tavern | Bar | 14 min | 11 a.m. to 2 a.m. | $20–60 | (647) 923-9932
+Akira Back Restaurant | Japanese | 15 min | 5 p.m. to 10 p.m. | $100+ | (437) 800-5967
+Cafe Oro di Napoli | Italian | 15 min | noon to 10 p.m. | $20–40 | (416) 315-7979
+Tahini's Shawarma | Middle Eastern | 15 min | 11 a.m. to 4 a.m. | $10–20 | (647) 925-4786
+3 Mariachis (Esplanade) | Mexican | 15 min | 2 p.m. to 8 p.m. | $20–50 | (416) 507-1004
+Imperfect Fresh Eats | Restaurant | 15 min | 10:30 a.m. to 10 p.m. | $10–20 | (416) 260-6626
+DESI | Indian | 1 min | 8 a.m. to 10 p.m. | $10–20 | (416) 929-2613
+Amano Italian Kitchen | Restaurant | 2 min | 11:30 a.m. to 10 p.m. | $20–70 | (437) 476-7495
+REIGN Restaurant | Restaurant | 2 min | 7 a.m. to 10 p.m. | $100+ | (416) 860-6949
+Kellys Landing | Restaurant | 3 min | 11 a.m. to midnight | $20–70 | (647) 776-1133
+Beertown - Toronto | Restaurant | 5 min | 11 a.m. to 1 a.m. | $20–40 | (437) 377-2337
+Oretta Downtown | Restaurant | 6 min | 11 a.m. to 11 p.m. | $30–90 | (437) 880-9280
+Biff's Bistro | Restaurant | 6 min | 11:30 a.m. to 10 p.m. | no price listed | (416) 860-0086
+Harbour 60 Toronto | Steak house | 6 min | 11:30 a.m. to 1 a.m. | $100+ | (416) 777-2111
+Ceci Bar | Mexican | 6 min | 11:30 a.m. to 9 p.m. | $20–60 | (437) 253-1613
+Teller's Bistro &amp; Bar | Bar &amp; grill | 7 min | noon to 1 a.m. | $20–60 | (416) 548-8100
+Pizzeria Libretto - University | Pizza | 8 min | 11 a.m. to 10 p.m. | $20–30 | (416) 551-0433
+TOCA | Restaurant | 8 min | 7 a.m. to 11 a.m., noon to 2 p.m., 5 p.m. to 9 p.m. | $100+ | (416) 572-8008
+The Keg Steakhouse + Bar - Esplanade | Restaurant | 8 min | noon to midnight | no price listed | (416) 367-0685
+The Old Spaghetti Factory | Italian | 9 min | 11:30 a.m. to 10 p.m. | $20–40 | (416) 864-9761
+estiatorio Milos Toronto | Fine dining | 9 min | 11:30 a.m. to 3 p.m., 4:30 p.m. to midnight | $100+ | (416) 462-7260
+Daphne | American | 10 min | 11:30 a.m. to 10:30 p.m. | $100+ | (416) 203-1414
+Woods Restaurant &amp; Bar | Restaurant | 10 min | 4:30 p.m. to midnight | $100+ | (416) 214-9918
+The Chase | Restaurant | 11 min | 11:30 a.m. to 10:30 p.m. | $100+ | (647) 348-7000
+Frenchy Bar et Brasserie | Restaurant | 11 min | 6:30 a.m. to midnight | no price listed | (416) 860-6800
+Kinoya Sushi and Bar | Sushi | 12 min | 11:30 a.m. to 10 p.m. | $20–40 | (416) 599-8828
+La Fenice Tuscan Grill | Italian | 13 min | 5 p.m. to 9 p.m. | no price listed | (416) 585-2377
+Piccolo Caffe E Vino | Restaurant | 13 min | 4 p.m. to 2 a.m. | $20–60 | no phone
+Seafront Fish Market | Market | 13 min | 9 a.m. to 7 p.m. | no price listed | (416) 365-0086
+Gibbons Irish Pub | Pub | 13 min | 11:30 a.m. to 2 a.m. | $20–70 | (437) 494-0100
+The Corner Place | Gastropub | 14 min | 11 a.m. to midnight | $20–30 | (416) 850-1738
+Pearl Diver | Seafood | 14 min | 4:30 p.m. to 11 p.m. | $40–100 | (416) 366-7827
+Queen Mother Cafe | Restaurant | 15 min | 11:30 a.m. to 11 p.m. | $20–30 | (416) 598-4719
+Kajiken | Ramen | 15 min | 11:30 a.m. to 10:30 p.m. | $20–30 | (416) 597-8885
+Paramount | Restaurant | 2 min | 9:30 a.m. to 9 p.m. | $10–20 | (416) 304-9112
+Sansotei Ramen Union Station | Ramen | 2 min | 10 a.m. to 9 p.m. | $10–20 | (416) 861-9770
+Bardi's Steak House | Steak house | 3 min | 11:30 a.m. to 10 p.m. | $100+ | (416) 366-9211
+Hot Stove | Restaurant | 3 min | 6 p.m. to 10 p.m. | $100+ | (416) 815-5983
+Loose Moose / Antler Room | Bar &amp; grill | 4 min | 11:30 a.m. to 1 a.m. | $20–40 | (416) 977-8840
+Jack Astor's Bar &amp; Grill Front Street | Bar &amp; grill | 4 min | 11 a.m. to 1 a.m. | $20–70 | (416) 585-2121
+Ki Modern Japanese + Bar | Japanese | 4 min | 11:30 a.m. to 11:30 p.m. | no price listed | (416) 308-5888
+Walrus Pub &amp; Beer Hall | Restaurant | 4 min | 11:30 a.m. to midnight | $20–60 | (437) 475-4271
+King Taps First Canadian Place | Restaurant | 6 min | 11:30 a.m. to 1 a.m. | $20–70 | (289) 367-8808
+Cantina Mercatto | Italian | 7 min | 11:30 a.m. to 11 p.m. | $30–70 | (416) 304-0781
+The Joneses | Restaurant | 7 min | 11:30 a.m. to 9 p.m. | no price listed | (647) 258-5209
+Pita &amp; Grill | Greek | 7 min | 11 a.m. to 10 p.m. | $10–20 | (647) 352-5252
+Beerbistro | Bar | 9 min | 11:30 a.m. to midnight | $20–60 | (416) 861-9872
+Lobster Burger Bar | Seafood | 9 min | 11:30 a.m. to midnight | $20–60 | (416) 598-2929
+CRAFT Beer Market Toronto | Restaurant | 9 min | 11 a.m. to midnight | $20–60 | (437) 922-2337
+Little Anthony's | Italian | 10 min | 11:30 a.m. to 10 p.m. | $40–100 | (416) 368-2223
+Piano Piano Restaurant | Italian | 10 min | 11:30 a.m. to 10 p.m. | no price listed | (365) 796-1580
+Minami Toronto | Japanese | 10 min | 11:30 a.m. to 10 p.m. | no price listed | (416) 519-9182
+Duke's Refresher St Lawrence | Bar &amp; grill | 12 min | 4 p.m. to midnight | $20–50 | (416) 603-8826
+Milagro Cantina | Mexican | 12 min | noon to 9 p.m. | $20–50 | (416) 850-2855
+Sportsnet Grill | Sports bar | 13 min | 7 a.m. to midnight | $20–70 | (416) 341-5045
+Churrasco Of The St Lawrence | Portuguese | 13 min | 7 a.m. to 7 p.m. | $10–20 | (416) 862-2867
+Yip's Kitchen | Cantonese | 13 min | 10:30 a.m. to 6:30 p.m. | $10–20 | (416) 203-2472
+Pearl Harbourfront Chinese Cuisine | Chinese | 13 min | 11 a.m. to 9:30 p.m. | $30–80 | (416) 203-1235
+Aanch | Indian | 13 min | 11:45 a.m. to 10:45 p.m. | no price listed | (416) 599-0513
+Market Street Catch | Seafood | 13 min | 11 a.m. to 9 p.m. | $20–30 | (416) 363-2020
+RUDY | Takeout | 14 min | 11 a.m. to 2 a.m. | $10–20 | (416) 351-0739
+The Bombay | Indian | 14 min | 11:30 a.m. to 2 a.m. | $20–80 | (416) 519-2550
+Touhenboku Ramen | Ramen | 14 min | 11:30 a.m. to 10 p.m. | $10–30 | (416) 596-8080
+Moxies Toronto Downtown Restaurant | Restaurant | 5 min | 11 a.m. to 1 a.m. | $20–60 | (647) 559-7981
+Jump Restaurant | Fine dining | 5 min | 11:30 a.m. to 9 p.m. | $40–100 | (416) 363-3400
+Taverna Mercatto | Italian | 5 min | 11:30 a.m. to 11 p.m. | $20–70 | (416) 368-9000
+Real Sports Bar &amp; Grill | Sports bar | 5 min | 11:30 a.m. to midnight | $20–70 | (416) 815-5983
+Arianna | Italian | 6 min | 5 p.m. to midnight | $100+ | (416) 777-2111
+KINTON RAMEN HARBOURFRONT | Ramen | 6 min | 11:30 a.m. to 10:30 p.m. | $20–30 | (647) 349-0110
+LOUIX LOUIS | Restaurant | 8 min | 7 a.m. to 11 p.m. | $100+ | (416) 637-5550
+Lee Chen Asian Bistro | Chinese | 9 min | 11:15 a.m. to 9:30 p.m. | $20–30 | (416) 519-8688
+Playa Cabana Wellington | Mexican | 9 min | noon to 9 p.m. | $20–80 | (416) 519-4886
+Elephant &amp; Castle | Restaurant | 9 min | 11 a.m. to 1 a.m. | $20–30 | (416) 598-4455
+SukhoTHAI | Thai | 10 min | 11:30 a.m. to 2:30 p.m., 4:30 p.m. to 8:30 p.m. | $20–30 | (647) 351-4612
+Tecolote Mexican Cuisine | Mexican | 10 min | 11 a.m. to 10 p.m. | $10–20 | (416) 300-9081
+HOTHOUSE | Restaurant | 11 min | 11:30 a.m. to 9:30 p.m. | $20–60 | (416) 366-7800
+Terroni | Italian | 12 min | 11:30 a.m. to 10 p.m. | $30–80 | (416) 203-3093
+Tortería San Cosme | Mexican | 12 min | noon to 9 p.m. | $20–30 | (416) 850-2855
+Hey Lucy | Italian | 13 min | 11:30 a.m. to midnight | $20–60 | (416) 979-1012
+La Bettola Di Terroni | Italian | 13 min | 11:30 a.m. to 9 p.m. | $30–90 | (416) 504-9998
+Buster's Sea Cove - St. Lawrence Market | Seafood | 13 min | 9 a.m. to 7 p.m. | $20–30 | (416) 369-9048
+The Zen Toronto- Hakka Chinese, Thai &amp; Jerk (HALAL) | Restaurant | 14 min | 11:30 a.m. to 9:30 p.m. | $10–20 | (416) 591-8818
+e11even | Restaurant | 4 min | 11:30 a.m. to midnight | no price listed | (416) 815-1111
+Azure Restaurant &amp; Bar | Restaurant | 6 min | 7 a.m. to 11:30 p.m. | $30–90 | (416) 597-8142
+Shree Swami Samartha Vadapav Harborfront | Vegetarian | 8 min | 11 a.m. to 10 p.m. | $10–20 | (416) 982-2121
+My Roti Place/My Dosa Place | Indian | 9 min | 8 a.m. to 4 a.m. | $10–20 | (647) 350-3672
+Sud Forno | Restaurant | 10 min | 8 a.m. to 9 p.m. | $20–70 | (416) 955-1100
+Wat Ah Jerk Caribbean Grill - Victoria Towers | Restaurant | 10 min | 10 a.m. to 10 p.m. | $10–20 | (647) 803-2323
+shatter abbas Queens Quay | Persian | 10 min | 11 a.m. to 10 p.m. | $20–30 | (416) 551-8010
+Alexandros Take-Out | Takeout | 10 min | 10 a.m. to 4 a.m. | $10–20 | (416) 367-0633
+The Pint Public House | Pub | 10 min | 11:30 a.m. to 1 a.m. | $20–60 | (647) 340-6395
+The Flatiron: A Firkin Pub | Pub | 10 min | 11 a.m. to 2 a.m. | $20–30 | (416) 362-3444
+Quesada Burritos &amp; Tacos | Mexican | 12 min | 11 a.m. to 9 p.m. | $10–20 | (647) 438-0783
+Bindia Indian Bistro | Indian | 13 min | 11:30 a.m. to 9:30 p.m. | $20–60 | (416) 863-0000
+La Carnita | Restaurant | 13 min | noon to midnight | $20–30 | (647) 348-1166
+Annalakshmi Toronto - South Indian Vegetarian Restaurant | South Indian | 14 min | 11 a.m. to 3 p.m., 5 p.m. to 10:30 p.m. | $20–30 | (416) 792-3672
+Miznon | Mediterranean | 2 min | 11:30 a.m. to 7:30 p.m. | $10–20 | (416) 922-2639
+Blue Bovine Steak + Sushi House | Steak house | 2 min | 11:30 a.m. to 11 p.m. | $100+ | (365) 360-1677
+Aria | Italian | 3 min | 11:30 a.m. to 2:30 p.m., 4:30 p.m. to 9 p.m. | no price listed | (416) 363-2742
+The Fox | Pub | 6 min | 11:30 a.m. to midnight | $20–30 | (416) 869-3535
+Firkin on Harbour | Pub | 8 min | 11:30 a.m. to 2 a.m. | $20–30 | (416) 901-5991
+St. Louis Bar &amp; Grill | Chicken wings | 11 min | 11:30 a.m. to midnight | no price listed | (416) 840-0268
+Mott 32 Toronto | Chinese | 11 min | 4 p.m. to midnight | $100+ | (647) 969-8832
+Indian Roti House / Indian Dosa House | Indian | 12 min | 10 a.m. to 3 a.m. | $10–20 | (416) 260-6667
+El Furniture Warehouse | Restaurant | 15 min | 11 a.m. to 2 a.m. | $10–20 | (647) 344-7326
+Ginger Restaurant | Vietnamese | 15 min | 11 a.m. to 10 p.m. | $10–20 | (416) 977-8778
+Dear Saigon Union Station | Vietnamese | 3 min | 10 a.m. to 9 p.m. | $10–20 | (416) 306-0202
+z-teca Mexican Eatery (Commerce Court) | Mexican | 5 min | 7:30 a.m. to 6:30 p.m. | $10–20 | (416) 203-8852
+Shoeless Joe's Sports Grill | Bar &amp; grill | 14 min | 11 a.m. to 1 a.m. | $20–60 | (416) 915-7478
+Firkin on Yonge | British | 15 min | noon to 2 a.m. | $20–30 | (416) 901-2075
+Ross Grill | Meal delivery | 11 min | 11 a.m. to 1 a.m. | no price listed | (647) 778-2582
+Le Petit Cornichon | French | 13 min | 11 a.m. to 9 p.m. | $10–20 | no phone
+Aphrodite's Taverna | Greek | 10 min | 11 a.m. to 10 p.m. | $10–20 | (416) 569-9167
+Hoops Sports Bar &amp; Grill | Bar &amp; grill | 6 min | 11 a.m. to 2 a.m. | $20–50 | (647) 343-0783<!--/SUMMARY--></pre></details>
+<section class="top">
+<div class="mapw"><div class="mrow"><svg id="map" viewBox="0 0 600 470" role="img" aria-label="Street map of dinner places around Union Station"></svg><aside id="peek" aria-live="polite"></aside></div>
+<div class="key"><span><i style="background:var(--chili)"></i>Top 3</span><span><i style="background:var(--mut)"></i>Other</span><span><i style="background:var(--ink);border-radius:3px"></i>Union Station</span></div></div>
+<div id="card" aria-live="polite"></div>
+</section>
+<h3>All places</h3>
+<p class="sub">Tap a card to show it on the map. Use &ldquo;Pin to top 3&rdquo; to add it to the shared list at the top.</p>
+<div class="ctl">
+<label>Sort by<select id="sort"><option value="rating">Rating</option><option value="walk">Walk</option><option value="price">Price</option><option value="cuisine">Cuisine (A&ndash;Z)</option></select></label>
+<label>Cuisine<select id="filter"><option value="">All cuisines</option></select></label>
+<span id="count"></span>
+</div>
+<div id="list"></div>
+</main>
+<footer class="w" id="foot">Walking times are estimates from straight-line distance &times; 1.3 at 80 m a minute. The map is drawn, not to exact scale. Prices are Google's per-person ranges where listed. Hours are Google's for Thursday Dec 17 and can change, so call ahead. The Top 3 is shared with anyone who has the link.</footer>
+<button id="top" type="button" aria-label="Back to the top">&uarr; Top</button><script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LAT0=43.6453,LNG0=-79.3806,K=Math.cos(43.645*Math.PI/180);
+const X=ln=>300+(ln-LNG0)*K*111.2*230, Y=la=>230-(la-LAT0)*111.2*230;
+const roads=[["Front St",[43.6425,-79.3935],[43.6490,-79.3705]],["King St",[43.6450,-79.3955],[43.6510,-79.3712]],["Queen St",[43.6487,-79.3966],[43.6540,-79.3740]],["Queens Quay",[43.6380,-79.3930],[43.6445,-79.3690]],["Spadina Ave",[43.6384,-79.3925],[43.6487,-79.3966]],["University Ave",[43.6450,-79.3843],[43.6510,-79.3870]],["Bay St",[43.6400,-79.3770],[43.6525,-79.3817]],["Yonge St",[43.6415,-79.3755],[43.6524,-79.3791]],["Jarvis St",[43.6448,-79.3690],[43.6537,-79.3735]]];
+const svg=document.getElementById('map'),card=document.getElementById('card'),list=document.getElementById('list');
+const sortSel=document.getElementById('sort'),filt=document.getElementById('filter');
+let D=[],cur=-1;const phone=matchMedia('(max-width:600px)').matches;
+const smooth=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+const col=d=>pinned(d)?'var(--chili)':'var(--mut)';
+const rate=d=>d.rating?`${d.rating.toFixed(1)} (${d.reviews.toLocaleString('en-CA')})`:'No rating';
+const price=d=>d.price?`${d.price} per person`:`No price on Google${d.price_level?' ('+d.price_level+')':''}`;
+function drawMap(){
+ let s='';
+ for(const [n,a,b] of roads){s+=`<line class="rd" x1="${X(a[1])}" y1="${Y(a[0])}" x2="${X(b[1])}" y2="${Y(b[0])}" stroke="var(--road)" stroke-width="9" stroke-linecap="round"/>`;}
+ const near=roads.map(([n,a,b])=>{const x1=X(a[1]),y1=Y(a[0]),dx=X(b[1])-x1,dy=Y(b[0])-y1,t=Math.max(0,Math.min(1,((300-x1)*dx+(230-y1)*dy)/(dx*dx+dy*dy)));return {n,d:Math.hypot(x1+t*dx-300,y1+t*dy-230),ang:Math.atan2(dy,dx)*180/Math.PI}}).sort((p,q)=>p.d-q.d)[0];
+ const msbAng=Math.abs(near.ang)>90?near.ang+180:near.ang;
+ for(const [n,a,b] of roads){let f=.5;if(n===near.n){const P=t=>Math.hypot(X(a[1])+(X(b[1])-X(a[1]))*t-300,Y(a[0])+(Y(b[0])-Y(a[0]))*t-230);f=P(.2)>P(.8)?.2:.8}
+ const mx=X(a[1])+(X(b[1])-X(a[1]))*f,my=Y(a[0])+(Y(b[0])-Y(a[0]))*f;const ang=Math.atan2(Y(b[0])-Y(a[0]),X(b[1])-X(a[1]))*180/Math.PI;const r=Math.abs(ang)>90?ang+180:ang;s+=`<text class="lr" data-r="${r}" data-x="${mx}" data-y="${my-8}" x="${mx}" y="${my-8}" text-anchor="middle" transform="rotate(${r} ${mx} ${my-8})">${n}</text>`;}
+ s+=`<circle cx="300" cy="230" r="94" fill="none" stroke="var(--line)" stroke-dasharray="4 5"/><circle cx="300" cy="230" r="188" fill="none" stroke="var(--line)" stroke-dasharray="4 5"/>`;
+ s+=`<text class="lr" data-r="0" data-u="1" data-x="300" data-y="132" x="300" y="132" text-anchor="middle">~7 min</text><text class="lr" data-r="0" data-u="1" data-x="300" data-y="38" x="300" y="38" text-anchor="middle">~15 min</text>`;
+ for(let i=0;i<D.length;i++){const d=D[i];s+=`<g class="pin" tabindex="0" data-i="${i}" role="button" aria-label="${esc(d.name)}"><circle class="hit" cx="${X(d.lng)}" cy="${Y(d.lat)}" r="18"/><circle class="dot" cx="${X(d.lng)}" cy="${Y(d.lat)}" r="${phone?10:7}" fill="var(--mut)" stroke="var(--bg)" stroke-width="2"/><text class="pn" x="${X(d.lng)}" y="${Y(d.lat)}" text-anchor="middle" dominant-baseline="central"></text></g>`;}
+ s+=`<g id="um" class="lr" data-r="${msbAng.toFixed(1)}" data-x="300" data-y="230" transform="rotate(${msbAng.toFixed(1)} 300 230)"><rect class="msr" x="292" y="222" width="16" height="16" rx="3" fill="var(--ink)"/><text x="300" y="213" text-anchor="middle" style="fill:var(--ink)">Union Station</text></g>`;
+ svg.innerHTML=`<g id="world">${s}</g>`;world=svg.firstChild;dots=[...svg.querySelectorAll('.pin')].map(p=>[p.querySelector('.dot'),p.querySelector('.hit'),+p.querySelector('.dot').getAttribute('r')]);lastZ=lastRot=null;cam=null;camKey=null;markPins();
+}
+function links(d){return `${d.phone?`<a class="btn" href="tel:${esc(d.phone.replace(/[^\d+]/g,''))}">Call ${esc(d.phone)}</a>`:''}${d.website?`<a class="btn o" href="${esc(d.website)}" target="_blank" rel="noopener">Website</a>`:''}${d.maps?`<a class="btn o" href="${esc(d.maps)}" target="_blank" rel="noopener">Google Maps</a>`:''}${pinBtn(d)}`;}
+function show(i){const d=D[i];if(!d)return;cur=i;
+ card.style.borderLeftColor=col(d);
+ card.innerHTML=`<h2>${esc(d.name)}</h2><div class="tag">${esc(d.cuisine)} · ${esc(d.address)}</div>
+<dl><dt>Walk</dt><dd>About ${d.walk_min} min</dd><dt>Thu Dec 17</dt><dd>${esc(d.hours)}</dd><dt>Price</dt><dd${d.no_price?' class="flag"':''}>${esc(price(d))}</dd><dt>Rating</dt><dd>${esc(rate(d))} on Google</dd>${d.reservable?'<dt>Booking</dt><dd>Reservable on Google</dd>':''}<dt>Phone</dt><dd>${esc(d.phone||'None listed')}</dd></dl>
+<div class="btns">${links(d)}</div>`;
+ document.querySelectorAll('.pc').forEach(c=>c.classList.toggle('sel',+c.dataset.i===i));
+ document.querySelectorAll('.pin').forEach(p=>{const c=p.querySelector('.dot');c.setAttribute('stroke',+p.dataset.i===i?'var(--ink)':'var(--bg)');c.setAttribute('stroke-width',+p.dataset.i===i?4:2)});
+ onScroll();}
+function lo(d){return d.price_lo??1e9}
+function render(){
+ const by=sortSel.value,f=filt.value;
+ let idx=D.map((d,i)=>i).filter(i=>!f||D[i].cuisine===f);
+ const cmp={cuisine:(a,b)=>a.cuisine.localeCompare(b.cuisine)||a.walk_min-b.walk_min,
+  walk:(a,b)=>a.walk_min-b.walk_min||(b.rating||0)-(a.rating||0),
+  rating:(a,b)=>(b.rating||0)-(a.rating||0)||b.reviews-a.reviews,
+  price:(a,b)=>lo(a)-lo(b)||(a.price_hi??1e9)-(b.price_hi??1e9)||a.walk_min-b.walk_min}[by];
+ idx.sort((a,b)=>cmp(D[a],D[b]));
+ document.getElementById('count').textContent=`${idx.length} place${idx.length===1?'':'s'}`;
+ list.innerHTML=idx.map(i=>{const d=D[i];return `<article class="pc${pinned(d)?' pinned':''}" data-i="${i}"><h4>${esc(d.name)}</h4><div class="tag" style="margin:0">${esc(d.cuisine)} · ${d.walk_min} min walk · ${esc(rate(d))}</div>
+<dl><dt>Hours</dt><dd>${esc(d.hours)}</dd><dt>Price</dt><dd${d.no_price?' class="flag"':''}>${esc(price(d))}</dd><dt>Phone</dt><dd>${d.phone?`<a href="tel:${esc(d.phone.replace(/[^\d+]/g,''))}">${esc(d.phone)}</a>`:'None listed'}</dd>${d.reservable?'<dt>Booking</dt><dd>Reservable on Google</dd>':''}</dl>
+<div class="btns">${d.phone?`<a class="btn" href="tel:${esc(d.phone.replace(/[^\d+]/g,''))}">Call</a>`:''}${d.website?`<a class="btn o" href="${esc(d.website)}" target="_blank" rel="noopener">Website</a>`:''}${d.maps?`<a class="btn o" href="${esc(d.maps)}" target="_blank" rel="noopener">Maps</a>`:''}${pinBtn(d)}</div></article>`}).join('')||'<p>No places for this cuisine.</p>';
+ if(idx.length&&!idx.includes(cur))show(idx[0]);else show(cur);
+}
+list.addEventListener('click',e=>{if(e.target.closest('a,button'))return;const c=e.target.closest('.pc');if(c){const i=+c.dataset.i;if(peeking&&cur===i){closePeek();return}show(i);openPeek(i)}});
+svg.addEventListener('click',e=>{const p=e.target.closest('.pin');if(!p){if(peeking)closePeek();return}const i=+p.dataset.i;show(i);if(peeking){openPeek(i);return}walk(i);if(cardP>.5){const c=list.querySelector(`.pc[data-i="${i}"]`);if(c)c.scrollIntoView({behavior:smooth(),block:'start'})}});
+// Tapped place: map squeezes left, a compact card slides in on the right, and a little person walks the dotted route and cheers.
+const peekEl=document.getElementById('peek'),mrow=document.querySelector('.mrow'),FULL='0 0 600 470';let peeking=false,peekY=0,peekH=0;
+function openPeek(i){const d=D[i];if(!d)return;
+ peekEl.style.borderLeftColor=col(d);
+ peekEl.innerHTML=`<button type="button" class="px" aria-label="Close">&times;</button><h4>${esc(d.name)}</h4><div class="tag">${esc(d.cuisine)} · about ${d.walk_min} min walk</div><div${d.no_price?' class="flag"':''}>${esc(price(d))}</div><div>${esc(rate(d))}</div><div class="btns">${d.phone?`<a class="btn" href="tel:${esc(d.phone.replace(/[^\d+]/g,''))}">Call</a>`:''}${d.maps?`<a class="btn o" href="${esc(d.maps)}" target="_blank" rel="noopener">Maps</a>`:''}${pinBtn(d)}</div>`;
+ // Wide screens have room beside the map for everything the cards show.
+ if(!mq.matches)peekEl.innerHTML=`<button type="button" class="px" aria-label="Close">&times;</button><h4>${esc(d.name)}</h4><div class="tag">${esc(d.cuisine)} · ${esc(d.address)}</div><dl><dt>Walk</dt><dd>About ${d.walk_min} min</dd><dt>Thu Dec 17</dt><dd>${esc(d.hours)}</dd><dt>Price</dt><dd${d.no_price?' class="flag"':''}>${esc(price(d))}</dd><dt>Rating</dt><dd>${esc(rate(d))} on Google</dd>${d.reservable?'<dt>Booking</dt><dd>Reservable on Google</dd>':''}<dt>Phone</dt><dd>${esc(d.phone||'None listed')}</dd></dl><div class="btns">${links(d)}</div>`;
+ // and the map grows just enough for the panel to fit without scrolling.
+ peekH=0;if(!mq.matches){const m=peekEl.cloneNode(true);m.style.cssText=`position:absolute;visibility:hidden;width:${mrow.clientWidth*.44-12}px;padding:12px 16px;max-height:none;opacity:0`;mrow.appendChild(m);peekH=Math.min(m.offsetHeight,560);m.remove();onScroll()}
+ mapw.classList.add('peek');peeking=true;peekY=scrollY;
+ const x=X(d.lng),y=Y(d.lat),a=mrow.clientWidth*.56/Math.max(svg.clientHeight,peekH);
+ let w=Math.max(Math.abs(x-300)+110,(Math.abs(y-230)+110)*a,200),h=w/a;
+ setView(`${((x+300)/2-w/2).toFixed(1)} ${((y+230)/2-h/2).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`,()=>walk(i));}
+// The map's view is a camera: a centre, a box that must fit, a rotation. Every frame turns it into a viewBox for the map's actual shape, so it never pops while the map changes size.
+let u0=0,BB=null,world=null,dots=[],cam=null,camA=null,camT0=0,camThen=null,camRAF=0,camUntil=0,camRot=0,lastZ=null,lastRot=null,camKey=null,camWait=0;
+const DUR=380,ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,aspect=()=>svg.clientWidth/Math.max(1,svg.clientHeight);
+const wOf=(c,a)=>c.cover?Math.min(c.W,c.H*a):Math.max(c.W,c.H*a);
+function camNow(a){if(!camA)return cam;const e=ease(Math.min(1,(performance.now()-camT0)/DUR)),wa=wOf(camA,a),wb=wOf(cam,a);let dr=((cam.rot-camA.rot)%180+270)%180-90;
+ const w=Math.exp(Math.log(wa)+(Math.log(wb)-Math.log(wa))*e);return {cx:camA.cx+(cam.cx-camA.cx)*e,cy:camA.cy+(cam.cy-camA.cy)*e,W:w,H:w/a,rot:camA.rot+dr*e,cover:false}}
+function camTo(t,then){const a=aspect();camThen=then||null;
+ if(!cam||smooth()==='auto'){cam=t;camA=null;paint();camThen=null;then&&then();return}
+ const n=camNow(a);camA={cx:n.cx,cy:n.cy,W:wOf(n,a),H:wOf(n,a)/a,rot:n.rot,cover:false};cam=t;camT0=performance.now();camLoop(DUR)}
+function camLoop(ms){camUntil=Math.max(camUntil,performance.now()+ms);if(!camRAF)camRAF=requestAnimationFrame(function st(){paint();if(performance.now()<camUntil)camRAF=requestAnimationFrame(st);else camRAF=0})}
+function paint(){if(!cam||!world)return;const a=aspect();if(!isFinite(a)||a<=0)return;
+ if(camA&&performance.now()-camT0>=DUR){camA=null;const f=camThen;camThen=null;f&&setTimeout(f)}
+ const c=camNow(a),w=camA?c.W:wOf(c,a),h=w/a;camRot=c.rot;
+ svg.setAttribute('viewBox',`${(c.cx-w/2).toFixed(1)} ${(c.cy-h/2).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);
+ world.setAttribute('transform',Math.abs(c.rot)<.05?'':`rotate(${(-c.rot).toFixed(2)} ${c.cx.toFixed(1)} ${c.cy.toFixed(1)})`);
+ const upp=w/Math.max(1,svg.clientWidth);if(!u0&&!gone&&!camA&&!peeking)u0=upp;const z=upp/(u0||upp);if(lastZ!==null&&Math.abs(z/lastZ-1)>.01)lastRot=null;
+ // Labels turn back upright (road names flip rather than read upside down).
+ if(lastRot===null||Math.abs(c.rot-lastRot)>.05){lastRot=c.rot;for(const l of world.querySelectorAll('.lr')){const r=+l.dataset.r;let q=l.dataset.u?c.rot:r;while(q-c.rot>90)q-=180;while(q-c.rot<=-90)q+=180;l.setAttribute('transform',(q?`rotate(${q.toFixed(1)} ${l.dataset.x} ${l.dataset.y})`:''))}}
+ // Text keeps its size and dots grow only a little as the map zooms in.
+ if(lastZ===null||Math.abs(z/lastZ-1)>.01){lastZ=z;svg.style.setProperty('--z',Math.max(.3,Math.min(1.3,z)).toFixed(3));const k=Math.pow(Math.min(1.3,z),.6);
+  for(const [d,ht,r] of dots){d.setAttribute('r',(r*k).toFixed(2));ht.setAttribute('r',(18*Math.max(k,.5)).toFixed(1))}
+  world.querySelector('.msr')?.setAttribute('transform',`translate(300 230) scale(${Math.pow(Math.min(1.3,z),.75).toFixed(3)}) translate(-300 -230)`);
+  for(const l of world.querySelectorAll('.rd'))l.setAttribute('stroke-width',(9*Math.pow(Math.min(1.3,z),.7)).toFixed(2))}}
+function setView(vb,then){const [x,y,w,h]=vb.split(' ').map(Number);camKey='peek';clearTimeout(camWait);camTo({cx:x+w/2,cy:y+h/2,W:w,H:h,rot:0,cover:false},then);camLoop(520)}
+// Starting view: the whole drawn map; once scrolled on a phone the shorter band is filled (cropped round the centre).
+function homeBox(g){if(mq.matches||!D.length)return {cx:300,cy:230,W:600,H:470,rot:0,cover:!!g&&mq.matches};fullVB();return {cx:BB.cx,cy:BB.cy,W:BB.w,H:BB.h,rot:0,cover:false}}
+// Places on screen: try angles and keep the one that lets their dots fill this map's shape best (small turns preferred); add the Medical Sciences marker when it costs little.
+function fitBox(ids){const a=aspect(),pad=mq.matches?34:28,MIN=mq.matches?190:240;
+ const best=pts=>{let b=null;for(let d=-75;d<=75;d+=5){const t=d*Math.PI/180,co=Math.cos(t),si=Math.sin(t);let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;
+  for(const [x,y] of pts){const u=x*co+y*si,v=-x*si+y*co;if(u<u0)u0=u;if(u>u1)u1=u;if(v<v0)v0=v;if(v>v1)v1=v}
+  const W=u1-u0+2*pad,H=v1-v0+2*pad,sc=Math.max(W,H*a,MIN)*(1+.2*Math.abs(d)/45);
+  if(!b||sc<b.sc-1e-6){const uc=(u0+u1)/2,vc=(v0+v1)/2;b={sc,cx:uc*co-vc*si,cy:uc*si+vc*co,W:Math.max(W,MIN),H:Math.max(H,MIN/a),rot:d,cover:false}}}return b};
+ const P=ids.map(i=>[X(D[i].lng),Y(D[i].lat)]),b0=best(P),b1=best(P.concat([[300,230]]));return b1.sc<=b0.sc*1.4?b1:b0}
+// Follow the list: re-aim only when the set of cards on screen changes, a moment after scrolling settles.
+function follow(lit){if(peeking||!world)return;const ids=[...lit].sort((p,q)=>p-q),key=!gone?'home0':ids.length?'L'+ids.join(','):'home1';
+ if(key===camKey)return;camKey=key;clearTimeout(camWait);
+ if(key==='home0'){camTo(homeBox(false));return}
+ camWait=setTimeout(()=>{if(peeking||camKey!==key)return;camTo(ids.length?fitBox(ids):homeBox(true))},key==='home1'&&!cam?0:160)}
+// Wide band: fit the places' height and let extra width show more of the map sideways.
+function fullVB(){if(mq.matches||!D.length)return FULL;
+ if(!BB){const xs=D.map(d=>X(d.lng)).concat(300),ys=D.map(d=>Y(d.lat)).concat(230);const x0=Math.min(...xs)-30,x1=Math.max(...xs)+30,y0=Math.min(...ys)-28,y1=Math.max(...ys)+28;BB={cx:(x0+x1)/2,cy:(y0+y1)/2,w:x1-x0,h:y1-y0}}
+ const a=svg.clientWidth/Math.max(1,svg.clientHeight),w=Math.max(BB.w,BB.h*a),h=w/a;
+ return `${(BB.cx-w/2).toFixed(1)} ${(BB.cy-h/2).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`;}
+function closePeek(){if(!peeking)return;peeking=false;camKey=null;camLoop(520);peekH=0;clearTimeout(walk.t);mapw.classList.remove('peek');
+ const g=svg.querySelector('#wk');if(g){g.classList.add('bye');setTimeout(()=>g.remove(),350)}
+ const nar=mq.matches;if(!nar){mapw.classList.add('easing');svg.style.width='100%';onScroll()}
+ setTimeout(()=>{if(peeking)return;mapw.classList.remove('easing');camLoop(100);onScroll()},nar?(g?200:0):480);}
+peekEl.addEventListener('click',e=>{if(e.target.closest('.px'))closePeek()});
+function walk(i){const d=D[i];if(!d)return;
+ svg.querySelector('#wk')?.remove();clearTimeout(walk.t);
+ const x=+X(d.lng).toFixed(1),y=+Y(d.lat).toFixed(1),len=Math.hypot(x-300,y-230).toFixed(1),rt=`M300 230L${x} ${y}`;
+ const s=Math.max(.8,svg.viewBox.baseVal.width/Math.max(1,peeking?mrow.clientWidth*.56:svg.clientWidth)*(mq.matches?1.4:1.6)),still=smooth()==='auto',dur=+(1.2+Math.min(1,d.walk_min/15)*1.3).toFixed(2);
+ const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='wk';g.setAttribute('pointer-events','none');
+ g.innerHTML=`<defs><mask id="wkm" maskUnits="userSpaceOnUse" x="-200" y="-200" width="1000" height="900"><path d="${rt}" stroke="#fff" stroke-width="14" fill="none" stroke-dasharray="${len} ${len}" stroke-dashoffset="${still?0:len}">${still?'':`<animate attributeName="stroke-dashoffset" from="${len}" to="0" dur="${dur}s" fill="freeze" begin="indefinite"/>`}</path></mask></defs><path class="route" d="${rt}" mask="url(#wkm)"/>
+<g${still?` transform="translate(${x} ${y})"`:' transform="translate(300 230)"'}>${still?'':`<animateMotion path="M0 0L${(x-300).toFixed(1)} ${(y-230).toFixed(1)}" dur="${dur}s" fill="freeze" begin="indefinite"/>`}<g transform="rotate(${(camRot||0).toFixed(1)}) scale(${(x<300?-s:s).toFixed(2)} ${s.toFixed(2)})"><g class="${still?'cheer':'walk'}"><ellipse class="sh" cx="0" cy="0" rx="7" ry="2.4"/><g class="hop"><g class="lg l1"><path d="M-3.6 -11L-0.3999999999999999 -11L0 -3.2L-4.2 -3.2Z" fill="#1e2233"/><rect x="-4.2" y="-3.6" width="5.2" height="3.4" rx="1.4" fill="#111"/></g><g class="lg l2"><path d="M0.3999999999999999 -11L3.6 -11L4 -3.2L-0.20000000000000018 -3.2Z" fill="#1e2233"/><rect x="-0.20000000000000018" y="-3.6" width="5.2" height="3.4" rx="1.4" fill="#111"/></g><g class="am a1"><line x1="-4" y1="-20" x2="-6" y2="-13.8" stroke="#3b3b3e" stroke-width="3" stroke-linecap="round"/><circle cx="-6.3" cy="-12.6" r="1.25" fill="#f6dcc8"/></g><rect x="-5.6" y="-21.6" width="11.2" height="11.2" rx="2.6" fill="#3b3b3e"/><rect x="1.8" y="-21.2" width="3.6" height="10.6" rx="1.8" fill="#2b2b2e"/><line x1="3.6" y1="-22" x2="-5.6" y2="-13.6" stroke="#111" stroke-width=".9"/><rect x="-8.6" y="-14.6" width="4.6" height="4" rx="1" fill="#111"/><g class="bun"><ellipse cx="-0.5" cy="-28.4" rx="6.1" ry="6.4" fill="#3a2a22"/><circle cx="-5" cy="-23.9" r="2.5" fill="#3a2a22"/><path d="M-6.6 -25.4q-1.4-.2-1.9.8" stroke="#3a2a22" stroke-width="0.5" fill="none" stroke-linecap="round"/><path d="M-6.9 -23.2q-1.2.6-1 1.6" stroke="#3a2a22" stroke-width="0.45" fill="none" stroke-linecap="round"/></g><path d="M0.4 -33.7C3.9 -33.7 5.8 -31.4 5.8 -28.4C5.8 -25.4 3.6 -22.5 0.5 -22.1C-2.6 -22.5 -4.9 -25.4 -4.9 -28.4C-4.9 -31.4 -3.1 -33.7 0.4 -33.7Z" fill="#f6dcc8"/><path d="M-1.6 -29.3q.8-.5 1.5-.1M1.9 -29.4q.8-.4 1.5.1" stroke="#4a3530" stroke-width=".45" fill="none" stroke-linecap="round"/><g class="fw"><ellipse cx="-0.85" cy="-27.4" rx=".62" ry=".86" fill="#1d1320"/><ellipse cx="2.65" cy="-27.4" rx=".62" ry=".86" fill="#1d1320"/><circle cx="-0.62" cy="-27.75" r=".24" fill="#fff"/><circle cx="2.88" cy="-27.75" r=".24" fill="#fff"/><path d="M0.45 -24.5q.65.5 1.3 0" stroke="#1d1320" stroke-width=".5" fill="none" stroke-linecap="round"/></g><g class="fc"><path d="M-1.5 -27.1q.65-.95 1.3 0M2 -27.1q.65-.95 1.3 0" stroke="#1d1320" stroke-width=".55" fill="none" stroke-linecap="round"/><path d="M-0.15 -25q1 1.9 2.1 0z" fill="#8a2b3e"/></g><ellipse cx="-2.3" cy="-25.6" rx="1.05" ry=".62" fill="#f39aac" opacity=".55"/><ellipse cx="4.1" cy="-25.6" rx="1" ry=".6" fill="#f39aac" opacity=".55"/><path d="M1.25 -26.2l.15.5" stroke="#d8a990" stroke-width=".4" stroke-linecap="round"/><rect x="-6.4" y="-23.6" width="12.8" height="4.8" rx="2.4" fill="#cfc9c2"/><path d="M-5 -21.6h10" stroke="#b9b2aa" stroke-width=".6"/><g class="tas"><path d="M1 -20.4h3.6l.8 5.6h-4z" fill="#cfc9c2"/><path d="M1.6 -14.8v1.6M2.7 -14.8v1.8M3.8 -14.8v1.6M4.8 -14.8v1.4" stroke="#b9b2aa" stroke-width=".55" stroke-linecap="round"/></g><path d="M-4.8 -27.4C-5.4 -32.2 -2.6 -34.6 0.6 -34.6C3.9 -34.6 6.5 -32.2 5.7 -27.4C5 -30 3 -31.6 0.4 -32.2C-2.2 -31.6 -4.2 -30 -4.8 -27.4Z" fill="#3a2a22"/><path d="M0.4 -32.2q-3 .8-4.4 5.6" stroke="#3a2a22" stroke-width="0.7" fill="none" stroke-linecap="round"/><path d="M0.4 -32.2q3.2.8 4.9 5.6" stroke="#3a2a22" stroke-width="0.7" fill="none" stroke-linecap="round"/><path d="M0.4 -32.2q-1.6 1-2.2 3M0.4 -32.2q1.7 1 2.4 3" stroke="#3a2a22" stroke-width=".4" fill="none" stroke-linecap="round" opacity=".85"/><path d="M-2.4 -33q2-1.1 4.2-.5" stroke="#5a4034" stroke-width=".7" fill="none" stroke-linecap="round" opacity=".8"/><path d="M-4.8 -28.6q-1.1 4.4.2 7.4" stroke="#3a2a22" stroke-width="1.25" fill="none" stroke-linecap="round"/><path d="M-4 -29.4q-.4 3 .5 5" stroke="#3a2a22" stroke-width="0.6" fill="none" stroke-linecap="round"/><path d="M5.7 -28.6q1 4.4-.4 7.4" stroke="#3a2a22" stroke-width="1.25" fill="none" stroke-linecap="round"/><path d="M4.9 -29.5q.4 2.9-.4 5.1" stroke="#3a2a22" stroke-width="0.6" fill="none" stroke-linecap="round"/><g class="am a2"><line x1="4" y1="-20" x2="6" y2="-13.8" stroke="#3b3b3e" stroke-width="3" stroke-linecap="round"/><circle cx="6.3" cy="-12.6" r="1.25" fill="#f6dcc8"/></g><g class="up"><line x1="-4.4" y1="-20.5" x2="-10.6" y2="-31.6" stroke="#3b3b3e" stroke-width="3" stroke-linecap="round"/><circle cx="-11.3" cy="-32.8" r="1.3" fill="#f6dcc8"/><line x1="4.8" y1="-20.5" x2="11.2" y2="-31.6" stroke="#3b3b3e" stroke-width="3" stroke-linecap="round"/><circle cx="11.9" cy="-32.8" r="1.3" fill="#f6dcc8"/></g></g></g></g></g></g>`;
+ (world||svg).appendChild(g);
+ if(!still){g.querySelectorAll('animate,animateMotion').forEach(a=>a.beginElement());walk.t=setTimeout(()=>g.querySelector('.walk')?.setAttribute('class','cheer'),dur*1000);}}
+// Phone: map sticks to the top, the big card slides right and fades with scroll, and only pins whose list cards are on screen stay lit.
+const mq=matchMedia('(max-width:900px)'),sumbox=document.getElementById('sumbox'),mainEl=document.querySelector('main'),mapw=document.querySelector('.mapw'),ctl=document.querySelector('.ctl'),rs=document.documentElement.style;
+let tick=0,cardP=0,gone=false,lockT=0;
+// The first bit of scroll sends the card off quickly and folds its space, leaving the map band on top and the tiles under it; back at the very top it returns.
+function setGone(g){gone=g;cardP=g?1:0;clearTimeout(setGone.t);lockT=performance.now()+380;clearTimeout(setGone.u);setGone.u=setTimeout(onScroll,400);if(!g&&scrollY>0)scrollTo(0,0);
+ // The map band shrinks toward the top (its bottom edge rises), cropped around the map's centre; keep the sticky offsets in step while it moves.
+ mapw.classList.toggle('small',g);camLoop(520);
+ const t0=performance.now();(function f(){onScroll();if(performance.now()-t0<480)requestAnimationFrame(f)})();
+ if(mq.matches){if(g){card.classList.remove('back');card.style.height=card.offsetHeight+'px';card.offsetHeight;card.classList.add('gone');card.style.height='0px'}
+  else{card.classList.add('back');card.classList.remove('gone');card.style.height='';const h=card.offsetHeight;card.style.height='0px';card.offsetHeight;card.style.height=h+'px';setGone.t=setTimeout(()=>{card.classList.remove('back');if(!gone)card.style.height=''},360)}}
+ else{card.style.height='';card.classList.toggle('gone',g);if(g)rs.setProperty('--cx','0px');
+  if(!peeking){mapw.classList.add('easing');svg.style.width=g?'100%':'56%';setGone.t=setTimeout(()=>{mapw.classList.remove('easing');camLoop(60)},smooth()==='auto'?0:460)}}}
+function onScroll(){if(!tick){tick=1;(document.hidden?setTimeout:requestAnimationFrame)(upd)}}
+function upd(){tick=0;
+ const nar=mq.matches,mh=mapw.offsetHeight,ch=ctl.offsetHeight;rs.setProperty('--mh',mh+'px');rs.setProperty('--stk',(mh+ch+8)+'px');
+ if(nar){card.style.top='';svg.style.width='';svg.style.minHeight=''}
+ else{const bt=sumbox.offsetTop+sumbox.offsetHeight;card.style.top=bt+'px';const fl=Math.max(peeking?peekH:0,gone?0:Math.min(card.offsetHeight,560));svg.style.minHeight=fl?fl+'px':'';if(!gone)rs.setProperty('--cx',Math.max(0,card.offsetHeight+14-mapw.offsetHeight)+'px')}
+ // Hysteresis plus a short lock after each change, so the card never flickers between states near the top.
+ const want=gone?scrollY>2:scrollY>12;if(want!==gone&&performance.now()>=lockT)setGone(want);
+ if(!nar&&!peeking&&!mapw.classList.contains('easing')){svg.style.width=gone?'100%':'56%'}
+ if(peeking&&Math.abs(scrollY-peekY)>220)closePeek();
+ const rt=ctl.getBoundingClientRect().bottom,vh=innerHeight,on=list.getBoundingClientRect().top<(mh+ch+vh)/2,lit=new Set();
+ if(on)for(const c of list.children){const r=c.getBoundingClientRect();if(r.bottom<=rt)continue;if(r.top>=vh)break;lit.add(+c.dataset.i)}
+ svg.querySelectorAll('.pin').forEach(p=>{const i=+p.dataset.i;p.classList.toggle('off',on&&!lit.has(i)&&i!==cur&&!pinned(D[i]))});
+ follow(on?lit:new Set());paint();
+}
+addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',()=>{if(!gone)u0=0;onScroll()});mq.addEventListener('change',()=>{closePeek();card.style.height=gone&&mq.matches?'0px':'';BB=null;cam=null;camKey=null;u0=0;onScroll()});
+const topb=document.getElementById('top');addEventListener('scroll',()=>topb.classList.toggle('on',scrollY>900),{passive:true});topb.addEventListener('click',()=>scrollTo({top:0,behavior:smooth()}));
+svg.addEventListener('keydown',e=>{const p=e.target.closest('.pin');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();show(+p.dataset.i)}});
+sortSel.addEventListener('change',render);filt.addEventListener('change',render);
+// ---- Shared Top 3: picks are place names, stored on a tiny server; anyone with the link may change them, last write wins.
+const API='https://jobwatch-micro.tail023af2.ts.net/picks';
+let P=[],ver=null,pUpd=null,seq=0,sentSeq=0,busy=false;
+const rank=d=>P.indexOf(d.name),pinned=d=>P.includes(d.name),byName=n=>D.findIndex(d=>d.name===n);
+const pinBtn=d=>{const k=rank(d);return `<button type="button" class="btn o pinbtn${k>=0?' on':''}" data-n="${esc(d.name)}" aria-pressed="${k>=0}">${k>=0?`Pinned #${k+1} &middot; unpin`:'Pin to top 3'}</button>`};
+const liveEl=document.getElementById('live'),t3=document.getElementById('t3list');
+const hm=t=>new Date(t).toLocaleTimeString('en-CA',{timeZone:'America/Toronto',hour:'numeric',minute:'2-digit'});
+function setLive(ok){liveEl.className=ok?'ok':'bad';liveEl.textContent=ok?`Live · updated ${pUpd?hm(pUpd):'never'}`:'Offline — picks not syncing'}
+function renderTop3(){
+ let h=P.map((n,k)=>{const i=byName(n),d=D[i]||{name:n};const tel=d.phone?d.phone.replace(/[^\d+]/g,''):'';
+  return `<article class="t3" data-i="${i}"><div class="n">${k+1}</div><h4 class="go">${esc(d.name)}</h4>
+<div class="m">${i>=0?`${esc(d.cuisine)} · ${d.walk_min} min walk · ${esc(rate(d))}<br>${esc(d.hours)}${d.price?' · '+esc(d.price):''}${d.reservable?' · Reservable on Google':''}`:'Not in the list'}</div>
+<div class="acts"><button type="button" class="t3b" data-a="up" data-k="${k}" aria-label="Move up"${k===0?' disabled':''}>&uarr;</button><button type="button" class="t3b" data-a="down" data-k="${k}" aria-label="Move down"${k===P.length-1?' disabled':''}>&darr;</button>${tel?`<a href="tel:${esc(tel)}">Call</a>`:''}${d.maps?`<a href="${esc(d.maps)}" target="_blank" rel="noopener">Maps</a>`:''}<button type="button" class="t3b" data-a="rm" data-k="${k}">Remove</button></div></article>`}).join('');
+ if(P.length<3)h+=`<div class="t3e">${P.length?`${3-P.length} spot${P.length===2?'':'s'} left. `:'No picks yet. '}Tap &ldquo;Pin to top 3&rdquo; on any place below.</div>`;
+ t3.innerHTML=h}
+function markPins(){if(!world)return;const um=world.querySelector('#um');
+ for(const g of world.querySelectorAll('.pin')){const d=D[+g.dataset.i],k=rank(d),dot=g.querySelector('.dot'),j=+g.dataset.i;
+  dot.setAttribute('fill',k>=0?'var(--chili)':'var(--mut)');g.querySelector('.pn').textContent=k>=0?String(k+1):'';
+  const r=k>=0?(phone?13:11):(phone?10:7);const e=dots.find(x=>x[0]===dot);if(e)e[2]=r;
+  if(k>=0)world.insertBefore(g,um)}
+ lastZ=null;paint();if(!cam)for(const [d,,r] of dots)d.setAttribute('r',r)}
+function refreshPins(){renderTop3();markPins();
+ for(const b of document.querySelectorAll('.pinbtn')){const d=D[byName(b.dataset.n)];if(!d)continue;const k=rank(d);b.classList.toggle('on',k>=0);b.setAttribute('aria-pressed',k>=0);b.innerHTML=k>=0?`Pinned #${k+1} &middot; unpin`:'Pin to top 3'}
+ for(const c of list.children)if(c.dataset.i)c.classList.toggle('pinned',pinned(D[+c.dataset.i]));
+ if(cur>=0){card.style.borderLeftColor=col(D[cur]);if(peeking)peekEl.style.borderLeftColor=col(D[cur])}}
+function setPicks(n){P=n.slice(0,3);seq++;refreshPins();if(!busy)push()}
+async function pull(){if(busy)return;if(seq>sentSeq)return push();busy=true;
+ try{const r=await fetch(API,{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();pUpd=j.updated;
+  if(seq===sentSeq&&j.version!==ver){ver=j.version;const n=(j.picks||[]).slice(0,3);if(n.join('\n')!==P.join('\n')){P=n;refreshPins()}}setLive(true)}
+ catch(e){setLive(false)}finally{busy=false;if(seq>sentSeq)push()}}
+async function push(){if(busy)return;busy=true;const s0=seq,body=JSON.stringify({picks:P});let ok=false;
+ try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body});if(!r.ok)throw 0;const j=await r.json();sentSeq=s0;ver=j.version;pUpd=j.updated;ok=true;setLive(true)}
+ catch(e){setLive(false)}finally{busy=false;if(ok&&seq>sentSeq)push()}}
+document.addEventListener('click',e=>{const b=e.target.closest('.pinbtn');if(!b)return;e.stopPropagation();const n=b.dataset.n;
+ if(P.includes(n)){setPicks(P.filter(x=>x!==n));return}
+ if(P.length<3){setPicks(P.concat(n));return}
+ if(confirm(`Top 3 is full. Replace #3 (${P[2]}) with ${n}?`))setPicks(P.slice(0,2).concat(n))},true);
+t3.addEventListener('click',e=>{const b=e.target.closest('.t3b');if(b){const k=+b.dataset.k,a=b.dataset.a,n=P.slice();
+  if(a==='rm')n.splice(k,1);else{const j=a==='up'?k-1:k+1;if(j<0||j>=n.length)return;[n[k],n[j]]=[n[j],n[k]]}setPicks(n);return}
+ if(e.target.closest('a'))return;const c=e.target.closest('.t3');if(c&&+c.dataset.i>=0){const i=+c.dataset.i;show(i);openPeek(i);mapw.scrollIntoView({behavior:smooth(),block:'start'})}});
+fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{
+ D=j.places;
+ const g=new Date(j.generated_at);
+ const gs=g.toLocaleString('en-CA',{timeZone:'America/Toronto',weekday:'long',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'});
+ document.getElementById('lede').textContent=phone?`Thu Dec 17, ~6 PM · ${j.count} places open then, 15-min walk of Union.`:`Thu Dec 17, ~6 PM · ${j.count} places open at 6 PM (or opening by 6:30) within a 15-minute walk of Union Station. Any cuisine; sorted by Google rating.`;
+ const cs=[...new Set(D.map(d=>d.cuisine))].sort((a,b)=>a.localeCompare(b));
+ filt.innerHTML='<option value="">All cuisines</option>'+cs.map(c=>`<option>${esc(c)}</option>`).join('');
+ drawMap();cur=-1;render();renderTop3();pull();setInterval(()=>{if(!document.hidden)pull()},4000);
+}).catch(e=>{document.getElementById('lede').textContent='Could not load the place list: '+e;});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D.length)pull()});
+}
+</script></body></html>
